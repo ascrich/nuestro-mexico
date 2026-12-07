@@ -26,10 +26,37 @@ function renderExpenses(){const sums={MXN:0,EUR:0};$('#expenses').replaceChildre
 function convert(from){const rate=Number($('#rate').value),v=Number($('#'+from).value);if(!Number.isFinite(rate)||rate<=0||!Number.isFinite(v))return;if(from==='mxn')$('#eur').value=(v/rate).toFixed(2);else $('#mxn').value=(v*rate).toFixed(2);s.rate=rate;save()}$('#rate').value=s.rate;$('#rate').oninput=()=>convert('mxn');$('#mxn').oninput=()=>convert('mxn');$('#eur').oninput=()=>convert('eur');convert('mxn');
 function cancun(){for(const id of ['out','back','fare'])s[id]=$('#'+id).value;const n=days(s.out,s.back),f=Number(s.fare);$('#estimate').textContent=n>0&&n<=38&&Number.isFinite(f)&&f>=0?'Estancia: '+n+' noches · vuelos para dos: '+(f*2).toLocaleString('es-ES')+' MXN (importe introducido manualmente)':'Revisa las fechas';save()}for(const id of ['out','back','fare']){$('#'+id).value=s[id];$('#'+id).onchange=cancun}cancun();
 function photoPlaces(){const z=$('#photoZone').value;$('#photoPlace').replaceChildren();for(const x of PLACES.filter(x=>z==='Todas'||x.zone===z)){const o=el('option',x.name);$('#photoPlace').append(o)}const other=el('option','Otro lugar (escribir en comentario)');$('#photoPlace').append(other)}$('#photoZone').onchange=photoPlaces;photoPlaces();
-function clearPhotos(){for(const u of previewUrls)URL.revokeObjectURL(u);previewUrls=[];files=[];$('#photos').value='';$('#previews').replaceChildren();$('#photoCount').textContent='Ninguna fotografía seleccionada.'}$('#clearPhotos').onclick=clearPhotos;
-$('#photos').onchange=e=>{const selected=Array.from(e.target.files||[]);clearPhotos();files=selected.filter(f=>f.type.startsWith('image/')).slice(0,30);$('#photoCount').textContent=files.length+' fotografías seleccionadas';for(const f of files){const u=URL.createObjectURL(f);previewUrls.push(u);const img=document.createElement('img');img.src=u;img.alt='Vista previa '+f.name;$('#previews').append(img)}};
+let photoStage=1;
+function renderPhotoSteps(){
+ const n=files.length;
+ if(n===0)photoStage=1;
+ const s1=$('#step1'),s2=$('#step2'),s3=$('#step3');
+ s1.classList.toggle('complete',n>0);
+ s2.classList.toggle('locked',n===0);
+ s2.classList.toggle('ready',n>0&&photoStage===2);
+ s3.classList.toggle('locked',photoStage<3);
+ s3.classList.toggle('ready',photoStage===3);
+ $('#nextShare').disabled=n===0;
+ $('#sharePhotos').disabled=n===0||photoStage<3;
+ $('#photoStepLabel').textContent=photoStage===1?'PASO 1 DE 3 · SELECCIONAR':photoStage===2?'PASO 2 DE 3 · ETIQUETAR':'PASO 3 DE 3 · COMPARTIR';
+ $('#shareInstruction').textContent=photoStage===1?'Selecciona fotografías. Todavía no se han subido.':photoStage===2?'✅ '+n+' fotos seleccionadas. Elige zona y lugar y pulsa Continuar a compartir.':'✅ Fotos preparadas. Ahora pulsa Compartir fotos en iOS, elige Añadir a álbum compartido y confirma.';
+}
+function clearPhotos(){for(const u of previewUrls)URL.revokeObjectURL(u);previewUrls=[];files=[];$('#photos').value='';$('#previews').replaceChildren();$('#photoCount').textContent='Ninguna fotografía seleccionada.';photoStage=1;renderPhotoSteps()}
+$('#clearPhotos').onclick=clearPhotos;
+$('#photos').onchange=e=>{
+ const selected=Array.from(e.target.files||[]);
+ clearPhotos();
+ files=selected.filter(f=>f.type.startsWith('image/')).slice(0,30);
+ $('#photoCount').textContent=files.length+' fotografías seleccionadas';
+ for(const f of files){const u=URL.createObjectURL(f);previewUrls.push(u);const img=document.createElement('img');img.src=u;img.alt='Vista previa '+f.name;$('#previews').append(img)}
+ photoStage=files.length?2:1;
+ renderPhotoSteps();
+ if(files.length)$('#step2').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('#nextShare').onclick=()=>{if(!files.length)return;photoStage=3;renderPhotoSteps();$('#step3').scrollIntoView({behavior:'smooth',block:'nearest'})};
+renderPhotoSteps();
 $('#gps').onclick=()=>{if(!navigator.geolocation){$('#gpsStatus').textContent='Ubicación no disponible';return}$('#gpsStatus').textContent='Solicitando permiso...';navigator.geolocation.getCurrentPosition(pos=>{position={lat:pos.coords.latitude,lng:pos.coords.longitude};$('#gpsStatus').textContent='Ubicación obtenida. Confirma el lugar manualmente.';$('#gpsStatus').append(link('https://www.google.com/maps/search/?api=1&query='+position.lat+','+position.lng,' 📍 Ver mapa'))},err=>$('#gpsStatus').textContent='No se pudo obtener la ubicación: '+err.message,{timeout:10000})};
-$('#sharePhotos').onclick=async()=>{if(!files.length){$('#photoStatus').textContent='Primero selecciona fotos';return}if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){$('#photoStatus').textContent='Este navegador no permite compartir estos archivos directamente. Abre Fotos de Apple y usa Compartir → Añadir a álbum compartido.';return}try{await navigator.share({files});$('#photoStatus').textContent='Menú de compartir cerrado. Comprueba en Apple Fotos si se añadieron al álbum; la app no puede verificarlo.'}catch(e){if(e.name!=='AbortError')$('#photoStatus').textContent='No se pudo compartir: '+e.message}};
+$('#sharePhotos').onclick=async()=>{if(photoStage!==3){$('#photoStatus').textContent='Completa el paso 2 antes de compartir.';return}if(!files.length){$('#photoStatus').textContent='Primero selecciona fotos';return}if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){$('#photoStatus').textContent='Este navegador no permite compartir estos archivos directamente. Abre Fotos de Apple y usa Compartir → Añadir a álbum compartido.';return}try{await navigator.share({files});$('#photoStatus').textContent='Menú de compartir cerrado. Comprueba en Apple Fotos si se añadieron al álbum; la app no puede verificarlo.'}catch(e){if(e.name!=='AbortError')$('#photoStatus').textContent='No se pudo compartir: '+e.message}};
 function memories(){const z=$('#memoryZone').value;$('#memories').replaceChildren();for(const x of s.memories.filter(x=>z==='Todas'||x.zone===z))$('#memories').append(row(x.date+' · '+x.place,x.note,x.coords?'https://www.google.com/maps/search/?api=1&query='+x.coords.lat+','+x.coords.lng:null,()=>{s.memories=s.memories.filter(y=>y.id!==x.id);save();memories()}))}$('#memoryZone').onchange=memories;$('#saveMemory').onclick=()=>{const place=$('#photoPlace').value,zone=$('#photoZone').value,note=$('#photoNote').value.trim();s.memories.push({id:uid(),date:today(),place,zone,note,coords:position});save();memories();$('#photoStatus').textContent='Ficha guardada localmente. Las fotos originales siguen en Apple Fotos.'};memories();
 function todos(){list('todos','todos',(x,del)=>row(x.title,'',null,del))}$('#todoForm').onsubmit=e=>{e.preventDefault();s.todos.push({id:uid(),title:$('#todo').value.trim()});save();e.target.reset();todos()};todos();
 $('#login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('#authstatus').textContent='Error: '+e.message}};$('#logout').onclick=()=>signOut(auth);
