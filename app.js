@@ -56,7 +56,43 @@ $('#photos').onchange=e=>{
 $('#nextShare').onclick=()=>{if(!files.length)return;photoStage=3;renderPhotoSteps();$('#step3').scrollIntoView({behavior:'smooth',block:'nearest'})};
 renderPhotoSteps();
 $('#gps').onclick=()=>{if(!navigator.geolocation){$('#gpsStatus').textContent='Ubicación no disponible';return}$('#gpsStatus').textContent='Solicitando permiso...';navigator.geolocation.getCurrentPosition(pos=>{position={lat:pos.coords.latitude,lng:pos.coords.longitude};$('#gpsStatus').textContent='Ubicación obtenida. Confirma el lugar manualmente.';$('#gpsStatus').append(link('https://www.google.com/maps/search/?api=1&query='+position.lat+','+position.lng,' 📍 Ver mapa'))},err=>$('#gpsStatus').textContent='No se pudo obtener la ubicación: '+err.message,{timeout:10000})};
-$('#sharePhotos').onclick=async()=>{if(photoStage!==3){$('#photoStatus').textContent='Completa el paso 2 antes de compartir.';return}if(!files.length){$('#photoStatus').textContent='Primero selecciona fotos';return}if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){$('#photoStatus').textContent='Este navegador no permite compartir estos archivos directamente. Abre Fotos de Apple y usa Compartir → Añadir a álbum compartido.';return}try{await navigator.share({files});$('#photoStatus').textContent='Menú de compartir cerrado. Comprueba en Apple Fotos si se añadieron al álbum; la app no puede verificarlo.'}catch(e){if(e.name!=='AbortError')$('#photoStatus').textContent='No se pudo compartir: '+e.message}};
+function showShareFollowup(){ $('#afterShare').hidden=false; $('#afterShare').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+$('#sharePhotos').onclick=async()=>{
+ if(photoStage!==3||!files.length){$('#photoStatus').textContent='Completa los pasos 1 y 2 antes de compartir.';return}
+ if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){
+  $('#photoStatus').textContent='Este navegador no permite compartir estos archivos directamente. Abre Fotos de Apple y usa Compartir → Añadir a álbum compartido.';
+  return;
+ }
+ try{
+  await navigator.share({files});
+  $('#photoStatus').textContent='Has cerrado el menú de iOS. Confirma abajo si las fotos se añadieron al álbum.';
+  showShareFollowup();
+ }catch(e){
+  if(e.name==='AbortError')$('#photoStatus').textContent='Compartir cancelado. Puedes intentarlo de nuevo.';
+  else $('#photoStatus').textContent='No se pudo compartir: '+e.message;
+ }
+};
+$('#confirmShared').onclick=()=>{
+ clearPhotos();
+ $('#photoZone').selectedIndex=0;
+ photoPlaces();
+ $('#photoNote').value='';
+ position=null;
+ $('#gpsStatus').textContent='';
+ $('#afterShare').hidden=true;
+ $('#photoStatus').textContent='✅ Gracias por confirmarlo. Formulario limpio y listo para nuevas fotos.';
+ $('#step1').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('#retryShared').onclick=()=>{
+ $('#afterShare').hidden=true;
+ $('#photoStatus').textContent='Las fotos siguen seleccionadas. Pulsa Compartir fotos en iOS para intentarlo de nuevo.';
+ $('#step3').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('#exitPhotos').onclick=()=>{
+ $('#afterShare').hidden=true;
+ const home=Array.from($('#nav').querySelectorAll('button')).find(x=>x.dataset.id==='inicio');
+ if(home)home.click();
+};
 function memories(){const z=$('#memoryZone').value;$('#memories').replaceChildren();for(const x of s.memories.filter(x=>z==='Todas'||x.zone===z))$('#memories').append(row(x.date+' · '+x.place,x.note,x.coords?'https://www.google.com/maps/search/?api=1&query='+x.coords.lat+','+x.coords.lng:null,()=>{s.memories=s.memories.filter(y=>y.id!==x.id);save();memories()}))}$('#memoryZone').onchange=memories;$('#saveMemory').onclick=()=>{const place=$('#photoPlace').value,zone=$('#photoZone').value,note=$('#photoNote').value.trim();s.memories.push({id:uid(),date:today(),place,zone,note,coords:position});save();memories();$('#photoStatus').textContent='Ficha guardada localmente. Las fotos originales siguen en Apple Fotos.'};memories();
 function todos(){list('todos','todos',(x,del)=>row(x.title,'',null,del))}$('#todoForm').onsubmit=e=>{e.preventDefault();s.todos.push({id:uid(),title:$('#todo').value.trim()});save();e.target.reset();todos()};todos();
 $('#login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('#authstatus').textContent='Error: '+e.message}};$('#logout').onclick=()=>signOut(auth);
