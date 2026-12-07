@@ -1,0 +1,10 @@
+NUESTRO MEXICO - VERSION FIREBASE
+
+1. Firebase Console > Firestore Database > Rules: sustituir las reglas existentes por el contenido de firestore.rules y pulsar Publish. No usar reglas abiertas.
+2. En GitHub, repositorio ascrich/nuestro-mexico, subir index.html, app.js, manifest.json y sw.js a la raiz, sustituyendo los anteriores. NO subir firestore.rules a la web; solo copiar su contenido a Firebase.
+3. Esperar a GitHub Pages y abrir https://ascrich.github.io/nuestro-mexico/ desde Safari. Si la app instalada muestra la version anterior, cerrar/reabrir o visitar la web en Safari para refrescar la cache.
+4. Entrar con las cuentas Google autorizadas. Las visitas y gastos se comparten. Las rutas y el calculo Cancun son contenido estatico/local.
+5. Sin conexion: tras una primera apertura autenticada, Firestore intenta mantener cache persistente y sincronizar cambios pendientes cuando vuelve la red. Iniciar sesion por primera vez requiere internet.
+6. IMPORTANTE: los datos guardados en la version anterior no se migran automaticamente. No eliminar la app antigua ni sus datos sin haber guardado una copia. Esta version usa una nueva base compartida.
+7. GitHub Pages es publico: el codigo y las listas de lugares son visibles, pero Firestore limita las visitas y gastos a los dos correos mediante reglas. Las reglas no protegen contenido estatico publicado en GitHub.
+8. La autenticacion con ventanas emergentes puede tener restricciones en iOS PWA. Si falla, probar en Safari; seria necesario adaptar el flujo de autenticacion.
