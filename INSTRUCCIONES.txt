@@ -1,10 +1,12 @@
-NUESTRO MEXICO - VERSION FIREBASE
+NUESTRO MEXICO V4
 
-1. Firebase Console > Firestore Database > Rules: sustituir las reglas existentes por el contenido de firestore.rules y pulsar Publish. No usar reglas abiertas.
-2. En GitHub, repositorio ascrich/nuestro-mexico, subir index.html, app.js, manifest.json y sw.js a la raiz, sustituyendo los anteriores. NO subir firestore.rules a la web; solo copiar su contenido a Firebase.
-3. Esperar a GitHub Pages y abrir https://ascrich.github.io/nuestro-mexico/ desde Safari. Si la app instalada muestra la version anterior, cerrar/reabrir o visitar la web en Safari para refrescar la cache.
-4. Entrar con las cuentas Google autorizadas. Las visitas y gastos se comparten. Las rutas y el calculo Cancun son contenido estatico/local.
-5. Sin conexion: tras una primera apertura autenticada, Firestore intenta mantener cache persistente y sincronizar cambios pendientes cuando vuelve la red. Iniciar sesion por primera vez requiere internet.
-6. IMPORTANTE: los datos guardados en la version anterior no se migran automaticamente. No eliminar la app antigua ni sus datos sin haber guardado una copia. Esta version usa una nueva base compartida.
-7. GitHub Pages es publico: el codigo y las listas de lugares son visibles, pero Firestore limita las visitas y gastos a los dos correos mediante reglas. Las reglas no protegen contenido estatico publicado en GitHub.
-8. La autenticacion con ventanas emergentes puede tener restricciones en iOS PWA. Si falla, probar en Safari; seria necesario adaptar el flujo de autenticacion.
+1. Descomprime este ZIP en Archivos del iPhone.
+2. Sube a la raiz del repositorio GitHub index.html, app.js, data.js, manifest.json, sw.js, icon-180.png, icon-192.png, icon-512.png. Sustituye archivos anteriores del mismo nombre. No modifiques las reglas Firebase: se mantienen las mismas colecciones y cuentas.
+3. Comprueba en Safari la version actualizada. No elimines el icono antiguo hasta verificar inicio de sesion y visitas.
+4. Fechas asumidas: 7 diciembre 2026 a 13 enero 2027. Editables en Inicio.
+5. Cambio inicial: 21.5438 MXN por EUR segun Banco de Mexico 7 diciembre 2026, editable manualmente.
+6. El contador, tipo de cambio y simulacion Cancun se guardan en cada dispositivo. Las visitas y gastos se sincronizan con Firebase.
+7. Los botones de guia abren busquedas de Google, no fichas oficiales individuales; Maps abre ubicaciones y rutas.
+8. Para probar cambios sin cache, abre la web con un parametro de version nuevo en Safari.
+9. Si GitHub impide sobrescribir archivos desde iPhone, edita el archivo en GitHub o usa una herramienta Git; no borres la app instalada.
+10. Visual en este archivo fue generado con Microsoft Copilot.
